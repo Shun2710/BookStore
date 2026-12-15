@@ -11,3 +11,5 @@ venv
 htmlcov
 **/*.sqlite3
 staticfiles
+books_export.json
+**/celerybeat-schedule*

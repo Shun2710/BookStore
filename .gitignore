@@ -12,3 +12,6 @@ staticfiles/
 .pytest_cache/
 htmlcov/
 *.sqlite3
+.env.*
+!.env.example
+books_export.json

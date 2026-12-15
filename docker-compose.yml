@@ -31,6 +31,7 @@ services:
 
   celery:
     build: .
+    entrypoint: []
     command: celery -A bookstore worker --loglevel=info
     volumes:
       - .:/app
@@ -40,6 +41,8 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
     depends_on:
+      web:
+        condition: service_started
       db:
         condition: service_healthy
       redis:
@@ -47,6 +50,7 @@ services:
 
   celery-beat:
     build: .
+    entrypoint: []
     command: celery -A bookstore beat --loglevel=info
     volumes:
       - .:/app
@@ -54,6 +58,8 @@ services:
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     depends_on:
+      web:
+        condition: service_started
       db:
         condition: service_healthy
       redis:
