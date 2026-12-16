@@ -199,7 +199,7 @@ def cart_remove(request, book_id):
     cart = Cart(request)
     book = Book.objects.get(id=book_id)
     cart.remove(book)
-    return redirect("books:book_list")
+    return redirect("books:cart_detail")
 
 
 def cart_clear(request):
@@ -207,7 +207,7 @@ def cart_clear(request):
 
     cart = Cart(request)
     cart.clear()
-    return redirect("books:book_list")
+    return redirect("books:cart_detail")
 
 
 def create_checkout_session(request):
@@ -296,10 +296,37 @@ def create_order(request):
 
 
 def cart_detail(request):
-    """Display the current contents of the shopping cart."""
+    """Display cart items and calculate the total price."""
+    from decimal import Decimal
 
     cart = Cart(request)
-    return render(request, "books/cart_detail.html", {"cart": cart})
+    books = Book.objects.in_bulk(cart.cart.keys())
+
+    items = []
+    total = Decimal("0.00")
+
+    for book_id, item in cart.cart.items():
+        book = books.get(int(book_id))
+
+        if book is None:
+            continue
+
+        price = Decimal(item["price"])
+        subtotal = price * item["quantity"]
+        total += subtotal
+
+        items.append({
+            "book": book,
+            "quantity": item["quantity"],
+            "price": price,
+            "subtotal": subtotal,
+        })
+
+    return render(
+        request,
+        "books/cart_detail.html",
+        {"cart": cart, "items": items, "total": total},
+    )
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
