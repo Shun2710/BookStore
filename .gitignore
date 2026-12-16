@@ -1,4 +1,4 @@
-__pycache__/.
+__pycache__/
 *.pyc
 db.sqlite3
 venv/
@@ -8,3 +8,10 @@ venv/
 .env
 celerybeat-schedule
 staticfiles/
+.venv/
+.pytest_cache/
+htmlcov/
+*.sqlite3
+.env.*
+!.env.example
+books_export.json

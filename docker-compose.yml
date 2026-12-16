@@ -8,9 +8,11 @@ services:
     ports:
       - "8000:8000"
     environment:
-      SECRET_KEY: ${SECRET_KEY}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      WAREHOUSE_URL: http://warehouse:8001
       SENTRY_DSN: ${SENTRY_DSN:-}
     depends_on:
       db:
@@ -29,13 +31,18 @@ services:
 
   celery:
     build: .
+    entrypoint: []
     command: celery -A bookstore worker --loglevel=info
     volumes:
       - .:/app
     environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
     depends_on:
+      web:
+        condition: service_started
       db:
         condition: service_healthy
       redis:
@@ -43,10 +50,16 @@ services:
 
   celery-beat:
     build: .
+    entrypoint: []
     command: celery -A bookstore beat --loglevel=info
     volumes:
       - .:/app
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     depends_on:
+      web:
+        condition: service_started
       db:
         condition: service_healthy
       redis:
@@ -56,11 +69,43 @@ services:
     environment:
       POSTGRES_DB: bookstore
       POSTGRES_USER: bookstore
-      POSTGRES_PASSWORD: bookstore
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U bookstore -d bookstore" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  warehouse:
+    build: .
+    working_dir: /app/ProjectB
+    command: gunicorn warehouse.wsgi:application --bind 0.0.0.0:8001
+    volumes:
+      - .:/app
+    ports:
+      - "8001:8001"
+    environment:
+      WAREHOUSE_DB_PASSWORD: ${WAREHOUSE_DB_PASSWORD:?Set WAREHOUSE_DB_PASSWORD}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,warehouse
+      WAREHOUSE_DB_HOST: warehouse-db
+      WAREHOUSE_DB_PORT: "5432"
+    depends_on:
+      warehouse-db:
+        condition: service_healthy
+
+  warehouse-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: warehouse_db
+      POSTGRES_USER: warehouse_user
+      POSTGRES_PASSWORD: ${WAREHOUSE_DB_PASSWORD:?Set WAREHOUSE_DB_PASSWORD}
+    volumes:
+      - warehouse_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U warehouse_user -d warehouse_db" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -76,3 +121,4 @@ services:
 volumes:
   postgres_data:
   static_volume:
+  warehouse_postgres_data:

@@ -1,217 +1,95 @@
-# BookStore
+# BookStore & Warehouse
 
-[![Django CI/CD](https://github.com/Shun2710/BookStore/actions/workflows/django.yml/badge.svg)](https://github.com/Shun2710/BookStore/actions/workflows/django.yml)
+**English** | [Українська](README.uk.md)
 
-![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen)
-
-BookStore is a Django-based online bookstore application.
-
-The project includes book management, categories, shopping cart functionality, order creation, Stripe Checkout integration, email notifications, internationalization, asynchronous Django views, automated testing, and Docker support.
+A Python backend portfolio project consisting of an online bookstore and a separate inventory management service. Developed as part of the Hillel training program.
 
 ## Features
 
-- Book catalog
-- Search books by title and author
-- Filter books by category
-- Book detail pages
-- Staff-only book creation, editing, and deletion
-- Shopping cart
-- Order creation
-- Stripe Checkout integration
-- Email notification after order creation
-- English and Ukrainian localization
-- Language switcher
-- Asynchronous Django views and database queries
-- Unit and integration tests
-- Factory Boy test factories
-- Stripe and email mocking in tests
-- Docker Compose environment
+- Book catalog, search and category filtering
+- User registration, authentication and staff-only catalog management
+- Shopping cart, orders, Stripe Checkout and email notifications
+- REST API with JWT authentication and Swagger documentation
+- Separate warehouse service with stock management and role-based permissions
+- HTTP client for querying warehouse stock
+- Redis caching, Celery background tasks and scheduled jobs
+- English and Ukrainian bookstore interface
+- Automated tests and GitHub Actions
 
-## Technologies
+## Architecture
 
-- Python
-- Django
-- PostgreSQL
-- Redis
-- Docker / Docker Compose
-- Stripe
-- pytest
-- pytest-django
-- pytest-cov
-- Factory Boy
+```mermaid
+flowchart TD
+    Browser --> Nginx
+    Nginx --> BookStore
+    BookStore --> PostgreSQL
+    BookStore --> Redis
+    Redis --> Celery
+    BookStore -->|HTTP client / JWT| Warehouse
+    Warehouse --> WarehouseDB[(Warehouse PostgreSQL)]
+```
 
-## Running the Project
+The services have separate databases. The warehouse API allows authenticated users to read stock and administrators to manage it.
 
-Build and start the containers:
+## Tech stack
+
+Python 3.12, Django, Django REST Framework, PostgreSQL, Redis, Celery, JWT, Stripe, Docker Compose, Gunicorn, Nginx, pytest, Factory Boy and GitHub Actions.
+
+## Local setup
+
+Requirements: Git, Docker and Docker Compose.
+
+```bash
+git clone https://github.com/Shun2710/BookStore.git
+cd BookStore
+cp .env.example .env
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+
+Edit `.env` and replace the placeholder secrets and database passwords with your own local values. Stripe test credentials are optional unless testing payments. Never commit real credentials.
 
 ```bash
 docker compose up -d --build
-```
-
-Check container status:
-
-```bash
 docker compose ps
+docker compose exec web python manage.py createsuperuser
+docker compose exec warehouse python manage.py createsuperuser
 ```
 
-The application is available at:
+## Local endpoints
 
-```text
-http://localhost:8000/
-```
+| Service | URL |
+|---|---|
+| BookStore | http://localhost:8000/ |
+| BookStore Swagger | http://localhost:8000/api/docs/ |
+| BookStore health check | http://localhost:8000/health/ |
+| Warehouse Swagger | http://localhost:8001/api/docs/ |
+| Warehouse stock API | http://localhost:8001/api/stocks/ |
 
-Stop the project:
+These are intended local endpoints, not a hosted demo.
+
+## Testing
 
 ```bash
-docker compose down
+docker compose exec web pytest books accounts --cov=books --cov=accounts --cov-report=term-missing -q
+docker compose exec warehouse python manage.py test inventory
 ```
 
-## Tests
+Verified locally: **66 BookStore tests and 5 Warehouse tests passed**. Coverage for `books` and `accounts` was 96%, including test files. [GitHub Actions: successful lint, tests and Docker build](https://github.com/Shun2710/BookStore/actions/runs/49683923912). Live Stripe payment flow was not verified.
 
-Run all tests:
+Stop the services with `docker compose down`.
 
-```bash
-docker compose exec web pytest
-```
+## Development notes
 
-Run tests with coverage:
+This is an educational portfolio project, not a production-ready commerce system. AI was used as a development assistant for code review, tests and documentation. The original development records are available in [AI_REVIEW.md](AI_REVIEW.md) and [AI_PROMPTS.md](AI_PROMPTS.md).
 
-```bash
-docker compose exec web pytest --cov=books --cov-report=term-missing
-```
+## Screenshots
 
-The project includes unit tests, integration tests, model tests, view tests, Stripe mocking, and email mocking.
+### Book catalog
+![Book catalog](docs/screenshots/catalog.png)
 
-## Internationalization
+### Shopping cart
+![Shopping cart](docs/screenshots/cart.png)
 
-The application supports:
-
-- English
-- Ukrainian
-
-Django internationalization is used for translated models, forms, and templates.
-
-Translation files are stored in:
-
-```text
-locale/uk/LC_MESSAGES/
-```
-
-The application includes `.po` and compiled `.mo` translation files.
-
-## Async Views
-
-The project contains asynchronous Django views using the asynchronous ORM.
-
-Examples include:
-
-- asynchronous book count with `acount()`
-- asynchronous book detail with `aget()`
-- asynchronous book list using `async for`
-
-## AI Code Review
-
-AI-assisted code review was performed for three important parts of the application:
-
-- `BookListView`
-- `create_checkout_session`
-- `create_order`
-
-The recommendations were manually reviewed before being applied.
-
-The complete review, including original code, AI recommendations, applied changes, and final code, is available in:
-
-```text
-AI_REVIEW.md
-```
-
-## AI-Generated Tests
-
-AI was used to help generate tests for the BookStore models.
-
-Every AI-assisted model test contains the following comment:
-
-```python
-# Generated with AI, reviewed and modified
-```
-
-The generated tests were manually reviewed and executed with pytest.
-
-Model coverage reached 100%, exceeding the required 60%.
-
-## AI Usage
-
-AI (ChatGPT) was used as a development assistant during the project.
-
-AI was used for:
-
-- reviewing complex Django views
-- identifying database query improvements
-- reviewing transaction handling
-- suggesting safer Stripe Checkout code
-- generating and reviewing model tests
-- generating docstrings for Django views
-- improving project documentation
-- assisting with test and coverage configuration
-
-AI suggestions were reviewed before being applied. Generated code was tested and modified when necessary rather than being accepted automatically.
-
-Examples of prompts used during development include:
-
-```text
-Review this Django view and suggest improvements for readability,
-database efficiency, and maintainability.
-
-Review this Stripe Checkout Django view and identify potential
-database-query and URL-handling improvements.
-
-Review this Django order creation view with transaction.atomic()
-and email sending. Suggest safer transaction handling.
-
-Generate pytest tests for the Book, Category, Order, and OrderItem
-models using Factory Boy.
-
-Generate concise docstrings for all Django views in books/views.py.
-
-Improve the README documentation for this Django BookStore project
-and add a section describing AI usage.
-```
-
-A complete list of AI prompts used for the assignment is stored in:
-
-```text
-AI_PROMPTS.md
-```
-
-## Coverage
-
-Model tests can be checked with:
-
-```bash
-docker compose exec web pytest books/test_models.py --cov=books.models --cov-report=term-missing
-```
-
-Current model coverage:
-
-```text
-books/models.py    39    0    100%
-TOTAL              39    0    100%
-```
-
-The required model coverage is at least 60%.
-
-## AI Assignment Files
-
-The repository contains the following AI-related documentation:
-
-```text
-AI_REVIEW.md
-AI_PROMPTS.md
-README.md
-```
-
-`AI_REVIEW.md` documents the code review process.
-
-`AI_PROMPTS.md` contains the prompts used with AI.
-
-`README.md` documents the project and explains how AI was used.
+### Swagger API
+![Swagger API](docs/screenshots/swagger.png)

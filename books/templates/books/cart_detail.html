@@ -6,20 +6,27 @@
 {% block content %}
 <h1>{% trans "Shopping Cart" %}</h1>
 
-{% if cart.cart %}
-{% for book_id, item in cart.cart.items %}
+{% if items %}
+{% for item in items %}
 <div class="card mb-3">
     <div class="card-body">
-        <p>{% trans "Book ID" %}: {{ book_id }}</p>
-        <p>{% trans "Quantity" %}: {{ item.quantity }}</p>
-        <p>{% trans "Price" %}: ${{ item.price }}</p>
+        <h4>{{ item.book.title }}</h4>
 
-        <a href="{% url 'books:cart_remove' book_id %}" class="btn btn-danger">
+        <p>{% trans "Author" %}: {{ item.book.author }}</p>
+        <p>{% trans "Quantity" %}: {{ item.quantity }}</p>
+        <p>{% trans "Price" %}: €{{ item.price|floatformat:2 }}</p>
+        <p>{% trans "Subtotal" %}: €{{ item.subtotal|floatformat:2 }}</p>
+
+        <a href="{% url 'books:cart_remove' item.book.id %}" class="btn btn-danger">
             {% trans "Remove" %}
         </a>
     </div>
 </div>
 {% endfor %}
+
+<h4 class="mb-3">
+    {% trans "Total" %}: €{{ total|floatformat:2 }}
+</h4>
 
 <a href="{% url 'books:cart_clear' %}" class="btn btn-warning">
     {% trans "Clear cart" %}
@@ -28,12 +35,11 @@
 <a href="{% url 'books:create_checkout_session' %}" class="btn btn-success">
     {% trans "Pay with Stripe" %}
 </a>
-
 {% else %}
 <p>{% trans "Your cart is empty." %}</p>
 {% endif %}
 
-<a href="{% url 'books:book_list' %}" class="btn btn-secondary mt-3">
+<a href="{% url 'books:book_list' %}" class="btn btn-secondary">
     {% trans "Back to Books" %}
 </a>
 

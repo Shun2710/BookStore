@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+**/__pycache__
+**/*.pyc
+.venv*
+venv
+.pytest_cache
+.coverage
+htmlcov
+**/*.sqlite3
+staticfiles
+books_export.json
+**/celerybeat-schedule*
