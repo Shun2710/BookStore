@@ -82,3 +82,14 @@ docker compose exec warehouse python manage.py test inventory
 ## Примітки щодо розробки
 
 Це навчальний портфоліо-проєкт, а не готова до промислової експлуатації система. ШІ використовувався як помічник для аналізу коду, тестів та документації. Початкові матеріали збережено у [AI_REVIEW.md](AI_REVIEW.md) та [AI_PROMPTS.md](AI_PROMPTS.md).
+
+## Скриншоти
+
+### Каталог книг
+![Каталог](docs/screenshots/catalog.png)
+
+### Кошик
+![Кошик](docs/screenshots/cart.png)
+
+### Swagger API
+![Swagger API](docs/screenshots/swagger.png)

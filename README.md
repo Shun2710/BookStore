@@ -82,3 +82,14 @@ Stop the services with `docker compose down`.
 ## Development notes
 
 This is an educational portfolio project, not a production-ready commerce system. AI was used as a development assistant for code review, tests and documentation. The original development records are available in [AI_REVIEW.md](AI_REVIEW.md) and [AI_PROMPTS.md](AI_PROMPTS.md).
+
+## Screenshots
+
+### Book catalog
+![Book catalog](docs/screenshots/catalog.png)
+
+### Shopping cart
+![Shopping cart](docs/screenshots/cart.png)
+
+### Swagger API
+![Swagger API](docs/screenshots/swagger.png)
