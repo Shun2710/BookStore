@@ -2,9 +2,9 @@ name: Django CI/CD
 
 on:
   push:
-    branches: [main, final-homework]
+    branches: [main, final-homework, portfolio-improvements]
   pull_request:
-    branches: [main, final-homework]
+    branches: [main, final-homework, portfolio-improvements]
 
 jobs:
   lint:
