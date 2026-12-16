@@ -42,7 +42,6 @@ Requirements: Git, Docker and Docker Compose.
 ```bash
 git clone https://github.com/Shun2710/BookStore.git
 cd BookStore
-git checkout portfolio-improvements
 cp .env.example .env
 ```
 
@@ -76,7 +75,7 @@ docker compose exec web pytest books accounts --cov=books --cov=accounts --cov-r
 docker compose exec warehouse python manage.py test inventory
 ```
 
-GitHub Actions checks formatting, runs tests for both services and builds the Docker image. The original final-homework branch has a [successful CI run](https://github.com/Shun2710/BookStore/actions/runs/40451642785). The portfolio changes and local setup still require a fresh verification run.
+Verified locally: **66 BookStore tests and 5 Warehouse tests passed**. Coverage for `books` and `accounts` was 96%, including test files. [GitHub Actions: successful lint, tests and Docker build](https://github.com/Shun2710/BookStore/actions/runs/49683923912). Live Stripe payment flow was not verified.
 
 Stop the services with `docker compose down`.
 
