@@ -315,12 +315,14 @@ def cart_detail(request):
         subtotal = price * item["quantity"]
         total += subtotal
 
-        items.append({
-            "book": book,
-            "quantity": item["quantity"],
-            "price": price,
-            "subtotal": subtotal,
-        })
+        items.append(
+            {
+                "book": book,
+                "quantity": item["quantity"],
+                "price": price,
+                "subtotal": subtotal,
+            }
+        )
 
     return render(
         request,
